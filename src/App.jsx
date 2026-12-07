@@ -8,6 +8,7 @@ import Dasbor from './pages/Dasbor'
 import Kategori from './pages/Kategori'
 import StokPakan from './pages/StokPakan'
 import Transaksi from './pages/Transaksi'
+import Katalog from './pages/Katalog'
 
 export default function App() {
   const [session, setSession] = useState(null)
@@ -38,6 +39,7 @@ export default function App() {
     <BrowserRouter>
       {session && <NavbarApp />}
       <Routes>
+        <Route path="/katalog" element={<Katalog />} />
         <Route path="/login" element={!session ? <Login /> : <Navigate to="/" />} />
         <Route path="/" element={session ? <Dasbor /> : <Navigate to="/login" />} />
         <Route path="/pakan" element={session ? <StokPakan /> : <Navigate to="/login" />} />
