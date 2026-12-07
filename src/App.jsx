@@ -6,6 +6,7 @@ import Login from './pages/Login'
 import NavbarApp from './components/NavbarApp'
 import Kategori from './pages/Kategori'
 import StokPakan from './pages/StokPakan'
+import Transaksi from './pages/Transaksi'
 
 const PlaceholderPage = ({ title }) => (
   <Container>
@@ -49,7 +50,7 @@ export default function App() {
         <Route path="/" element={session ? <PlaceholderPage title="Dasbor Toko Pakan" /> : <Navigate to="/login" />} />
         <Route path="/pakan" element={session ? <StokPakan /> : <Navigate to="/login" />} />
         <Route path="/kategori" element={session ? <Kategori /> : <Navigate to="/login" />} />
-        <Route path="/transaksi" element={session ? <PlaceholderPage title="Kelola Transaksi" /> : <Navigate to="/login" />} />
+        <Route path="/transaksi" element={session ? <Transaksi /> : <Navigate to="/login" />} />
         <Route path="*" element={<Navigate to={session ? '/' : '/login'} />} />
       </Routes>
     </BrowserRouter>
