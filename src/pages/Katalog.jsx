@@ -17,7 +17,7 @@ import { Link } from 'react-router-dom'
 import { supabase } from '../supabaseClient'
 
 // GANTI DENGAN NOMOR WHATSAPP TOKO (Format: 628xxxxxxxxxx)
-const NOMOR_WA_TOKO = '6281234567890'
+const NOMOR_WA_TOKO = '6285138759856'
 
 export default function Katalog() {
   const [produkList, setProdukList] = useState([])
