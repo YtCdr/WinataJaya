@@ -16,7 +16,7 @@ import {
 import { Link } from 'react-router-dom'
 import { supabase } from '../supabaseClient'
 
-// GANTI DENGAN NOMOR WHATSAPP TOKO (Format: 628xxxxxxxxxx)
+// GANTI KEMBALI DENGAN NOMOR WHATSAPP KAMU (Format: 628xxxxxxxxxx)
 const NOMOR_WA_TOKO = '6285138759856'
 
 export default function Katalog() {
@@ -93,6 +93,16 @@ export default function Katalog() {
     e.preventDefault()
     if (keranjang.length === 0) return
 
+    if (!namaPemesan.trim()) {
+      alert('Silakan isi nama pemesan terlebih dahulu.')
+      return
+    }
+
+    if (metodeAmbil === 'Antar ke Alamat' && !alamatCatatan.trim()) {
+      alert('Mohon isi alamat lengkap pengiriman terlebih dahulu karena Anda memilih Antar ke Alamat (Delivery).')
+      return
+    }
+
     const daftarItemTeks = keranjang
       .map(
         (item, idx) =>
@@ -107,9 +117,9 @@ export default function Katalog() {
       `*Daftar Pesanan:*\n${daftarItemTeks}\n\n` +
       `*Estimasi Total:* ${formatRupiah(totalHarga)}\n\n` +
       `*Data Pemesan:*\n` +
-      `- Nama: ${namaPemesan}\n` +
+      `- Nama: ${namaPemesan.trim()}\n` +
       `- Pengambilan: ${metodeAmbil}\n` +
-      `- Alamat / Catatan: ${alamatCatatan || '-'}`
+      `- Alamat / Catatan: ${alamatCatatan.trim() || '-'}`
 
     const waUrl = `https://wa.me/${NOMOR_WA_TOKO}?text=${encodeURIComponent(pesan)}`
     window.open(waUrl, '_blank')
@@ -342,7 +352,9 @@ export default function Katalog() {
 
               <Form onSubmit={handlePesanWhatsApp} className="mt-auto">
                 <Form.Group className="mb-2">
-                  <Form.Label className="small fw-semibold">Nama Pemesan</Form.Label>
+                  <Form.Label className="small fw-semibold">
+                    Nama Pemesan <span className="text-danger">*</span>
+                  </Form.Label>
                   <Form.Control
                     type="text"
                     size="sm"
@@ -366,14 +378,27 @@ export default function Katalog() {
                 </Form.Group>
 
                 <Form.Group className="mb-3">
-                  <Form.Label className="small fw-semibold">Alamat / Catatan Tambahan</Form.Label>
+                  <Form.Label className="small fw-semibold">
+                    {metodeAmbil === 'Antar ke Alamat' ? (
+                      <>
+                        Alamat Lengkap Pengiriman <span className="text-danger">*</span>
+                      </>
+                    ) : (
+                      'Catatan Tambahan (Opsional)'
+                    )}
+                  </Form.Label>
                   <Form.Control
                     as="textarea"
                     rows={2}
                     size="sm"
-                    placeholder="Isi alamat lengkap jika minta diantar..."
+                    placeholder={
+                      metodeAmbil === 'Antar ke Alamat'
+                        ? 'Wajib isi alamat lengkap pengiriman...'
+                        : 'Catatan tambahan jika ada (opsional)...'
+                    }
                     value={alamatCatatan}
                     onChange={(e) => setAlamatCatatan(e.target.value)}
+                    required={metodeAmbil === 'Antar ke Alamat'}
                   />
                 </Form.Group>
 
