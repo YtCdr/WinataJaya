@@ -4,13 +4,14 @@ import { Container, Spinner } from 'react-bootstrap'
 import { supabase } from './supabaseClient'
 import Login from './pages/Login'
 import NavbarApp from './components/NavbarApp'
+import Kategori from './pages/Kategori'
+import StokPakan from './pages/StokPakan'
 
-// Halaman sementara sebelum fitur lengkap dibuat
 const PlaceholderPage = ({ title }) => (
   <Container>
     <div className="bg-white p-4 rounded-3 shadow-sm">
       <h4 className="fw-bold">{title}</h4>
-      <p className="text-muted mb-0">Halaman ini siap diisi komponen pada tahap berikutnya.</p>
+      <p className="text-muted mb-0">Halaman ini akan dilengkapi pada tahap berikutnya.</p>
     </div>
   </Container>
 )
@@ -46,8 +47,8 @@ export default function App() {
       <Routes>
         <Route path="/login" element={!session ? <Login /> : <Navigate to="/" />} />
         <Route path="/" element={session ? <PlaceholderPage title="Dasbor Toko Pakan" /> : <Navigate to="/login" />} />
-        <Route path="/pakan" element={session ? <PlaceholderPage title="Kelola Stok Pakan" /> : <Navigate to="/login" />} />
-        <Route path="/kategori" element={session ? <PlaceholderPage title="Kelola Kategori" /> : <Navigate to="/login" />} />
+        <Route path="/pakan" element={session ? <StokPakan /> : <Navigate to="/login" />} />
+        <Route path="/kategori" element={session ? <Kategori /> : <Navigate to="/login" />} />
         <Route path="/transaksi" element={session ? <PlaceholderPage title="Kelola Transaksi" /> : <Navigate to="/login" />} />
         <Route path="*" element={<Navigate to={session ? '/' : '/login'} />} />
       </Routes>
