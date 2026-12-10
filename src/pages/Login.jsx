@@ -8,7 +8,6 @@ import {
   Button,
   Alert,
   Spinner,
-  Badge,
   Nav,
   InputGroup,
 } from 'react-bootstrap'
@@ -90,62 +89,19 @@ export default function Login() {
     >
       <Container>
         <Row className="justify-content-center">
-          <Col md={8} lg={6} xl={5}>
-            {/* Background Title Toko Pakan Winata Jaya */}
-            <div
-              className="rounded-4 p-4 mb-3 text-white shadow position-relative overflow-hidden"
-              style={{
-                background: 'linear-gradient(135deg, #0f5132 0%, #198754 60%, #2e7d32 100%)',
-                borderBottom: '4px solid #ffc107',
-              }}
+          <Col md={9} lg={7} xl={6}>
+            {/* Banner Toko Pakan Winata Jaya (Tampil Penuh) */}
+            <Card
+              className="border-0 shadow-sm rounded-4 overflow-hidden mb-3"
+              style={{ borderBottom: '4px solid #198754' }}
             >
-              {/* Dekorasi Cahaya Latar */}
-              <div
-                style={{
-                  position: 'absolute',
-                  top: '-30px',
-                  right: '-30px',
-                  width: '130px',
-                  height: '130px',
-                  borderRadius: '50%',
-                  background: 'rgba(255, 193, 7, 0.18)',
-                }}
+              <img
+                src="/banner-toko.jpg"
+                alt="Banner Toko Pakan Winata Jaya"
+                className="w-100 d-block"
+                style={{ height: 'auto', objectFit: 'contain' }}
               />
-              <div
-                style={{
-                  position: 'absolute',
-                  bottom: '-40px',
-                  left: '-20px',
-                  width: '110px',
-                  height: '110px',
-                  borderRadius: '50%',
-                  background: 'rgba(255, 255, 255, 0.08)',
-                }}
-              />
-
-              <div className="d-flex align-items-center gap-3 position-relative">
-                <img
-                  src="/WinataJaya.png"
-                  alt="Logo Winata Jaya"
-                  className="rounded-3 bg-white p-1 shadow-sm flex-shrink-0"
-                  style={{ width: '62px', height: '62px', objectFit: 'contain' }}
-                  onError={(e) => {
-                    e.currentTarget.style.display = 'none'
-                  }}
-                />
-                <div>
-                  <Badge bg="warning" text="dark" className="mb-1 fw-semibold">
-                    <i className="bi bi-shop me-1"></i>Portal Resmi Toko
-                  </Badge>
-                  <h4 className="fw-bold mb-1" style={{ letterSpacing: '0.3px' }}>
-                    TOKO PAKAN WINATA JAYA
-                  </h4>
-                  <p className="small mb-0 opacity-90">
-                    Sedia Pakan Ayam, Burung, Kucing, Ikan & Aksesoris
-                  </p>
-                </div>
-              </div>
-            </div>
+            </Card>
 
             {/* Kartu Dual Login */}
             <Card className="border-0 shadow-sm rounded-4 overflow-hidden">
@@ -159,7 +115,9 @@ export default function Login() {
                         setErrorMsg('')
                       }}
                       className={`fw-semibold rounded-3 py-2 ${
-                        role === 'pembeli' ? 'bg-success text-white shadow-sm' : 'bg-light text-dark'
+                        role === 'pembeli'
+                          ? 'bg-success text-white shadow-sm'
+                          : 'bg-light text-dark'
                       }`}
                       style={{ cursor: 'pointer' }}
                     >
@@ -174,7 +132,9 @@ export default function Login() {
                         setErrorMsg('')
                       }}
                       className={`fw-semibold rounded-3 py-2 ${
-                        role === 'admin' ? 'bg-dark text-white shadow-sm' : 'bg-light text-dark'
+                        role === 'admin'
+                          ? 'bg-dark text-white shadow-sm'
+                          : 'bg-light text-dark'
                       }`}
                       style={{ cursor: 'pointer' }}
                     >
@@ -240,7 +200,8 @@ export default function Login() {
 
                     <Form.Group className="mb-4">
                       <Form.Label className="small fw-semibold">
-                        Alamat Pengiriman <span className="text-muted fw-normal">(Opsional)</span>
+                        Alamat Pengiriman{' '}
+                        <span className="text-muted fw-normal">(Opsional)</span>
                       </Form.Label>
                       <Form.Control
                         as="textarea"
@@ -260,7 +221,10 @@ export default function Login() {
                     </Button>
 
                     <div className="text-center mt-2">
-                      <Link to="/katalog" className="text-decoration-none small text-success fw-semibold">
+                      <Link
+                        to="/katalog"
+                        className="text-decoration-none small text-success fw-semibold"
+                      >
                         Lewati & langsung lihat katalog tanpa isi data →
                       </Link>
                     </div>

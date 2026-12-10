@@ -12,6 +12,7 @@ import {
   Offcanvas,
   ListGroup,
   Navbar,
+  Modal,
 } from 'react-bootstrap'
 import { Link, useNavigate } from 'react-router-dom'
 import { supabase } from '../supabaseClient'
@@ -29,6 +30,9 @@ export default function Katalog() {
   // State Data Pembeli yang Login
   const [pembeliAktif, setPembeliAktif] = useState(null)
 
+  // State Modal Perbesar Foto Produk
+  const [previewProduk, setPreviewProduk] = useState(null)
+
   // State Keranjang & Form Pemesan
   const [keranjang, setKeranjang] = useState([])
   const [showCart, setShowCart] = useState(false)
@@ -37,7 +41,6 @@ export default function Katalog() {
   const [alamatCatatan, setAlamatCatatan] = useState('')
 
   useEffect(() => {
-    // Cek apakah pembeli sudah masuk lewat halaman Login Pembeli
     const savedPembeli = localStorage.getItem('winata_pembeli')
     if (savedPembeli) {
       try {
@@ -226,92 +229,30 @@ export default function Katalog() {
       </Navbar>
 
       <Container className="mt-3">
-        {/* Background Title Toko Pakan Winata Jaya */}
-        <div
-          className="rounded-4 shadow-sm overflow-hidden mb-3 text-white position-relative"
-          style={{
-            background: 'linear-gradient(135deg, #0b3d24 0%, #198754 55%, #2e7d32 100%)',
-            borderBottom: '4px solid #ffc107',
-          }}
-        >
-          {/* Aksen Lingkaran Latar */}
-          <div
-            style={{
-              position: 'absolute',
-              top: '-45px',
-              right: '-35px',
-              width: '180px',
-              height: '180px',
-              borderRadius: '50%',
-              background: 'rgba(255, 193, 7, 0.16)',
-            }}
+        {/* Banner Toko Pakan Winata Jaya (Tampil Penuh) */}
+        <Card className="border-0 shadow-sm overflow-hidden mb-3 rounded-4">
+          <img
+            src="/banner-toko.jpg"
+            alt="Banner Toko Pakan Winata Jaya"
+            className="w-100 d-block"
+            style={{ height: 'auto', objectFit: 'contain' }}
           />
-
-          <div className="p-3 p-md-4 position-relative">
-            <Row className="align-items-center g-3">
-              <Col md={8}>
-                <div className="d-flex align-items-center gap-3">
-                  <img
-                    src="/WinataJaya.png"
-                    alt="Logo Toko Pakan Winata Jaya"
-                    className="rounded-3 bg-white p-1 shadow-sm flex-shrink-0"
-                    style={{ width: '68px', height: '68px', objectFit: 'contain' }}
-                    onError={(e) => {
-                      e.currentTarget.style.display = 'none'
-                    }}
-                  />
-                  <div>
-                    <div className="d-flex flex-wrap align-items-center gap-2 mb-1">
-                      <Badge bg="warning" text="dark" className="fw-semibold">
-                        <i className="bi bi-patch-check-fill me-1"></i>Katalog Resmi
-                      </Badge>
-                      {pembeliAktif && (
-                        <Badge bg="light" text="dark" className="fw-semibold">
-                          <i className="bi bi-person-check-fill text-success me-1"></i>
-                          Halo, {pembeliAktif.nama}
-                        </Badge>
-                      )}
-                    </div>
-                    <h3 className="fw-bold mb-1" style={{ letterSpacing: '0.4px' }}>
-                      TOKO PAKAN &ldquo;WINATA JAYA&rdquo;
-                    </h3>
-                    <p className="small mb-0 opacity-90">
-                      <i className="bi bi-geo-alt-fill text-warning me-1"></i>
-                      Jl. Cijantra, Gunung Batu &nbsp;|&nbsp;
-                      <i className="bi bi-whatsapp text-warning me-1"></i>
-                      0822 9981 7904
-                    </p>
-                  </div>
-                </div>
-              </Col>
-              <Col md={4} className="text-md-end">
-                <div className="d-inline-block bg-white bg-opacity-10 rounded-3 px-3 py-2 border border-light border-opacity-25">
-                  <div className="small opacity-75">Total Produk Tersedia</div>
-                  <div className="fw-bold fs-5 text-warning">
-                    {produkList.length} Jenis Pakan
-                  </div>
-                </div>
-              </Col>
-            </Row>
-          </div>
-
-          {/* Banner Gambar Toko */}
-          <div className="bg-white">
-            <img
-              src="/banner-toko.jpg"
-              alt="Banner Toko Pakan Winata Jaya"
-              className="img-fluid w-100 d-block"
-            />
-          </div>
-        </div>
+        </Card>
 
         {/* Pencarian & Filter */}
         <Card className="border-0 shadow-sm p-3 p-md-4 mb-4 rounded-4">
           <Row className="align-items-center g-3">
             <Col lg={5}>
-              <h5 className="fw-bold mb-1">Katalog Produk Pakan Hewan</h5>
+              <div className="d-flex align-items-center gap-2 mb-1">
+                <h5 className="fw-bold mb-0">Pesan Pakan Hewan Online</h5>
+                {pembeliAktif && (
+                  <Badge bg="success" className="fw-normal">
+                    Halo, {pembeliAktif.nama}
+                  </Badge>
+                )}
+              </div>
               <p className="text-muted small mb-0">
-                Pilih pakan ayam, burung, kucing, dan lainnya lalu kirim pesanan langsung via WhatsApp.
+                Cek ketersediaan stok pakan ayam, burung, dan kucing lalu pesan langsung via WhatsApp.
               </p>
             </Col>
             <Col md={6} lg={4}>
@@ -358,18 +299,36 @@ export default function Katalog() {
               return (
                 <Col key={item.id} sm={6} md={4} lg={3}>
                   <Card className="h-100 border-0 shadow-sm overflow-hidden rounded-4">
-                    {/* Foto Produk */}
+                    {/* Foto Produk Full Tanpa Terpotong (objectFit: contain) */}
                     {item.foto_url ? (
-                      <Card.Img
-                        variant="top"
-                        src={item.foto_url}
-                        alt={item.nama_pakan}
-                        style={{ height: '185px', objectFit: 'cover' }}
-                      />
+                      <div
+                        className="bg-white border-bottom d-flex align-items-center justify-content-center p-2 position-relative"
+                        style={{ height: '210px', cursor: 'zoom-in' }}
+                        onClick={() => setPreviewProduk(item)}
+                        title="Klik untuk memperbesar gambar"
+                      >
+                        <img
+                          src={item.foto_url}
+                          alt={item.nama_pakan}
+                          style={{
+                            maxHeight: '100%',
+                            maxWidth: '100%',
+                            width: 'auto',
+                            height: 'auto',
+                            objectFit: 'contain',
+                          }}
+                        />
+                        <span
+                          className="position-absolute bottom-0 end-0 m-2 badge bg-dark bg-opacity-50 fw-normal"
+                          style={{ fontSize: '0.7rem' }}
+                        >
+                          <i className="bi bi-zoom-in me-1"></i>Perbesar
+                        </span>
+                      </div>
                     ) : (
                       <div
                         className="bg-light d-flex flex-column align-items-center justify-content-center text-muted border-bottom"
-                        style={{ height: '165px' }}
+                        style={{ height: '180px' }}
                       >
                         <i className="bi bi-image fs-1 opacity-50"></i>
                         <small className="opacity-75">Belum ada foto</small>
@@ -459,6 +418,31 @@ export default function Katalog() {
           </Row>
         )}
       </Container>
+
+      {/* Modal Preview Gambar Produk Ukuran Penuh */}
+      <Modal
+        show={!!previewProduk}
+        onHide={() => setPreviewProduk(null)}
+        centered
+        size="md"
+      >
+        <Modal.Header closeButton>
+          <Modal.Title className="fw-bold fs-6">{previewProduk?.nama_pakan}</Modal.Title>
+        </Modal.Header>
+        <Modal.Body className="text-center bg-light p-3">
+          {previewProduk?.foto_url && (
+            <img
+              src={previewProduk.foto_url}
+              alt={previewProduk.nama_pakan}
+              className="img-fluid rounded"
+              style={{ maxHeight: '70vh', objectFit: 'contain' }}
+            />
+          )}
+          {previewProduk?.deskripsi && (
+            <p className="text-muted small mt-3 mb-0">{previewProduk.deskripsi}</p>
+          )}
+        </Modal.Body>
+      </Modal>
 
       {/* Panel Keranjang & Checkout WhatsApp */}
       <Offcanvas show={showCart} onHide={() => setShowCart(false)} placement="end">
