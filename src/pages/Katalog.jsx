@@ -139,7 +139,7 @@ export default function Katalog() {
   }
 
   return (
-    <div className="min-vh-100 bg-light pb-5 overflow-x-hidden">
+    <div className="min-vh-100 bg-light pb-5 overflow-x-clip">
       {/* Header Katalog Publik (Responsif Mobile & Desktop) */}
       <Navbar bg="success" variant="dark" className="shadow-sm sticky-top py-2">
         <Container className="d-flex align-items-center justify-content-between gap-2 flex-nowrap">
