@@ -16,7 +16,7 @@ import {
 import { Link } from 'react-router-dom'
 import { supabase } from '../supabaseClient'
 
-// GANTI KEMBALI DENGAN NOMOR WHATSAPP KAMU (Format: 628xxxxxxxxxx)
+// GANTI DENGAN NOMOR WHATSAPP TUJUAN (Format: 628xxxxxxxxxx)
 const NOMOR_WA_TOKO = '6285138759856'
 
 export default function Katalog() {
@@ -139,38 +139,61 @@ export default function Katalog() {
   }
 
   return (
-    <div className="min-vh-100 bg-light pb-5">
-      {/* Header Katalog Publik */}
-      <Navbar bg="success" variant="dark" className="shadow-sm mb-4 sticky-top">
-        <Container>
-          <Navbar.Brand className="fw-bold d-flex align-items-center gap-2">
-            <i className="bi bi-shop fs-4"></i>
-            <span>Katalog Toko Pakan Winata Jaya</span>
+    <div className="min-vh-100 bg-light pb-5 overflow-x-hidden">
+      {/* Header Katalog Publik (Responsif Mobile & Desktop) */}
+      <Navbar bg="success" variant="dark" className="shadow-sm sticky-top py-2">
+        <Container className="d-flex align-items-center justify-content-between gap-2 flex-nowrap">
+          <Navbar.Brand
+            className="fw-bold d-flex align-items-center gap-2 me-0 text-truncate"
+            style={{ minWidth: 0, fontSize: '1rem' }}
+          >
+            <i className="bi bi-shop fs-5 flex-shrink-0"></i>
+            <span className="d-none d-sm-inline">Katalog Toko Pakan Winata Jaya</span>
+            <span className="d-inline d-sm-none text-truncate">Winata Jaya</span>
           </Navbar.Brand>
 
-          <div className="d-flex align-items-center gap-2">
+          <div className="d-flex align-items-center gap-2 flex-shrink-0">
             <Button
               variant="warning"
               size="sm"
-              className="fw-semibold position-relative"
+              className="fw-semibold d-inline-flex align-items-center text-nowrap"
               onClick={() => setShowCart(true)}
             >
-              <i className="bi bi-cart3 me-1"></i> Keranjang
+              <i className="bi bi-cart3 me-1"></i>
+              <span>Keranjang</span>
               {totalItem > 0 && (
                 <Badge bg="danger" pill className="ms-1">
                   {totalItem}
                 </Badge>
               )}
             </Button>
-            <Button as={Link} to="/login" variant="outline-light" size="sm">
-              <i className="bi bi-box-arrow-in-right me-1"></i> Login Admin
+
+            <Button
+              as={Link}
+              to="/login"
+              variant="outline-light"
+              size="sm"
+              className="d-inline-flex align-items-center text-nowrap"
+              title="Login Admin"
+            >
+              <i className="bi bi-box-arrow-in-right me-sm-1"></i>
+              <span className="d-none d-sm-inline">Login Admin</span>
             </Button>
           </div>
         </Container>
       </Navbar>
 
-      <Container>
-        {/* Banner & Filter */}
+      <Container className="mt-3">
+        {/* Banner Toko Pakan Winata Jaya */}
+        <Card className="border-0 shadow-sm overflow-hidden mb-3">
+          <img
+            src="/banner-toko.jpg"
+            alt="Banner Toko Pakan Winata Jaya"
+            className="img-fluid w-100 d-block"
+          />
+        </Card>
+
+        {/* Pencarian & Filter */}
         <Card className="border-0 shadow-sm p-3 p-md-4 mb-4">
           <Row className="align-items-center g-3">
             <Col lg={5}>
@@ -222,7 +245,25 @@ export default function Katalog() {
 
               return (
                 <Col key={item.id} sm={6} md={4} lg={3}>
-                  <Card className="h-100 border-0 shadow-sm">
+                  <Card className="h-100 border-0 shadow-sm overflow-hidden">
+                    {/* Foto Produk */}
+                    {item.foto_url ? (
+                      <Card.Img
+                        variant="top"
+                        src={item.foto_url}
+                        alt={item.nama_pakan}
+                        style={{ height: '180px', objectFit: 'cover' }}
+                      />
+                    ) : (
+                      <div
+                        className="bg-light d-flex flex-column align-items-center justify-content-center text-muted border-bottom"
+                        style={{ height: '160px' }}
+                      >
+                        <i className="bi bi-image fs-1 opacity-50"></i>
+                        <small className="opacity-75">Belum ada foto</small>
+                      </div>
+                    )}
+
                     <Card.Body className="d-flex flex-column">
                       <div className="d-flex justify-content-between align-items-start mb-2">
                         <Badge
@@ -245,12 +286,23 @@ export default function Katalog() {
                       </div>
 
                       <h6 className="fw-bold mb-1">{item.nama_pakan}</h6>
-                      <div className="text-success fw-bold fs-5 mb-3">
+
+                      {/* Deskripsi Produk */}
+                      {item.deskripsi && (
+                        <p
+                          className="text-muted small mb-2"
+                          style={{ fontSize: '0.82rem', lineHeight: '1.4' }}
+                        >
+                          {item.deskripsi}
+                        </p>
+                      )}
+
+                      <div className="text-success fw-bold fs-5 mb-3 mt-auto pt-1">
                         {formatRupiah(item.harga_jual)}{' '}
                         <span className="text-muted fw-normal fs-6">/ {item.satuan}</span>
                       </div>
 
-                      <div className="mt-auto">
+                      <div>
                         {habis ? (
                           <Button variant="secondary" size="sm" className="w-100" disabled>
                             Stok Kosong
