@@ -13,17 +13,21 @@ import {
   ListGroup,
   Navbar,
 } from 'react-bootstrap'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { supabase } from '../supabaseClient'
 
 // GANTI DENGAN NOMOR WHATSAPP TUJUAN (Format: 628xxxxxxxxxx)
 const NOMOR_WA_TOKO = '6285138759856'
 
 export default function Katalog() {
+  const navigate = useNavigate()
   const [produkList, setProdukList] = useState([])
   const [loading, setLoading] = useState(true)
   const [search, setSearch] = useState('')
   const [filterHewan, setFilterHewan] = useState('Semua')
+
+  // State Data Pembeli yang Login
+  const [pembeliAktif, setPembeliAktif] = useState(null)
 
   // State Keranjang & Form Pemesan
   const [keranjang, setKeranjang] = useState([])
@@ -33,6 +37,19 @@ export default function Katalog() {
   const [alamatCatatan, setAlamatCatatan] = useState('')
 
   useEffect(() => {
+    // Cek apakah pembeli sudah masuk lewat halaman Login Pembeli
+    const savedPembeli = localStorage.getItem('winata_pembeli')
+    if (savedPembeli) {
+      try {
+        const parsed = JSON.parse(savedPembeli)
+        setPembeliAktif(parsed)
+        if (parsed.nama) setNamaPemesan(parsed.nama)
+        if (parsed.alamat) setAlamatCatatan(parsed.alamat)
+      } catch {
+        localStorage.removeItem('winata_pembeli')
+      }
+    }
+
     const fetchProduk = async () => {
       setLoading(true)
       const { data, error } = await supabase
@@ -48,6 +65,14 @@ export default function Katalog() {
 
     fetchProduk()
   }, [])
+
+  const handleLogoutPembeli = () => {
+    localStorage.removeItem('winata_pembeli')
+    setPembeliAktif(null)
+    setNamaPemesan('')
+    setAlamatCatatan('')
+    navigate('/login')
+  }
 
   const formatRupiah = (angka) => {
     return new Intl.NumberFormat('id-ID', {
@@ -99,7 +124,9 @@ export default function Katalog() {
     }
 
     if (metodeAmbil === 'Antar ke Alamat' && !alamatCatatan.trim()) {
-      alert('Mohon isi alamat lengkap pengiriman terlebih dahulu karena Anda memilih Antar ke Alamat (Delivery).')
+      alert(
+        'Mohon isi alamat lengkap pengiriman terlebih dahulu karena Anda memilih Antar ke Alamat (Delivery).'
+      )
       return
     }
 
@@ -112,12 +139,14 @@ export default function Katalog() {
       )
       .join('\n')
 
+    const infoWaPembeli = pembeliAktif?.noWa ? `\n- No. WA Pembeli: ${pembeliAktif.noWa}` : ''
+
     const pesan =
       `Halo *Toko Pakan Winata Jaya*, saya ingin memesan pakan:\n\n` +
       `*Daftar Pesanan:*\n${daftarItemTeks}\n\n` +
       `*Estimasi Total:* ${formatRupiah(totalHarga)}\n\n` +
       `*Data Pemesan:*\n` +
-      `- Nama: ${namaPemesan.trim()}\n` +
+      `- Nama: ${namaPemesan.trim()}${infoWaPembeli}\n` +
       `- Pengambilan: ${metodeAmbil}\n` +
       `- Alamat / Catatan: ${alamatCatatan.trim() || '-'}`
 
@@ -140,7 +169,7 @@ export default function Katalog() {
 
   return (
     <div className="min-vh-100 bg-light pb-5 overflow-x-clip">
-      {/* Header Katalog Publik (Responsif Mobile & Desktop) */}
+      {/* Header Navigasi Atas */}
       <Navbar bg="success" variant="dark" className="shadow-sm sticky-top py-2">
         <Container className="d-flex align-items-center justify-content-between gap-2 flex-nowrap">
           <Navbar.Brand
@@ -148,7 +177,7 @@ export default function Katalog() {
             style={{ minWidth: 0, fontSize: '1rem' }}
           >
             <i className="bi bi-shop fs-5 flex-shrink-0"></i>
-            <span className="d-none d-sm-inline">Katalog Toko Pakan Winata Jaya</span>
+            <span className="d-none d-sm-inline">Toko Pakan Winata Jaya</span>
             <span className="d-inline d-sm-none text-truncate">Winata Jaya</span>
           </Navbar.Brand>
 
@@ -168,38 +197,121 @@ export default function Katalog() {
               )}
             </Button>
 
-            <Button
-              as={Link}
-              to="/login"
-              variant="outline-light"
-              size="sm"
-              className="d-inline-flex align-items-center text-nowrap"
-              title="Login Admin"
-            >
-              <i className="bi bi-box-arrow-in-right me-sm-1"></i>
-              <span className="d-none d-sm-inline">Login Admin</span>
-            </Button>
+            {pembeliAktif ? (
+              <Button
+                variant="outline-light"
+                size="sm"
+                className="d-inline-flex align-items-center text-nowrap"
+                onClick={handleLogoutPembeli}
+                title="Keluar Akun Pembeli"
+              >
+                <i className="bi bi-box-arrow-right me-sm-1"></i>
+                <span className="d-none d-sm-inline">Keluar</span>
+              </Button>
+            ) : (
+              <Button
+                as={Link}
+                to="/login"
+                variant="outline-light"
+                size="sm"
+                className="d-inline-flex align-items-center text-nowrap"
+                title="Login Pembeli / Admin"
+              >
+                <i className="bi bi-person-circle me-sm-1"></i>
+                <span className="d-none d-sm-inline">Login</span>
+              </Button>
+            )}
           </div>
         </Container>
       </Navbar>
 
       <Container className="mt-3">
-        {/* Banner Toko Pakan Winata Jaya */}
-        <Card className="border-0 shadow-sm overflow-hidden mb-3">
-          <img
-            src="/banner-toko.jpg"
-            alt="Banner Toko Pakan Winata Jaya"
-            className="img-fluid w-100 d-block"
+        {/* Background Title Toko Pakan Winata Jaya */}
+        <div
+          className="rounded-4 shadow-sm overflow-hidden mb-3 text-white position-relative"
+          style={{
+            background: 'linear-gradient(135deg, #0b3d24 0%, #198754 55%, #2e7d32 100%)',
+            borderBottom: '4px solid #ffc107',
+          }}
+        >
+          {/* Aksen Lingkaran Latar */}
+          <div
+            style={{
+              position: 'absolute',
+              top: '-45px',
+              right: '-35px',
+              width: '180px',
+              height: '180px',
+              borderRadius: '50%',
+              background: 'rgba(255, 193, 7, 0.16)',
+            }}
           />
-        </Card>
+
+          <div className="p-3 p-md-4 position-relative">
+            <Row className="align-items-center g-3">
+              <Col md={8}>
+                <div className="d-flex align-items-center gap-3">
+                  <img
+                    src="/WinataJaya.png"
+                    alt="Logo Toko Pakan Winata Jaya"
+                    className="rounded-3 bg-white p-1 shadow-sm flex-shrink-0"
+                    style={{ width: '68px', height: '68px', objectFit: 'contain' }}
+                    onError={(e) => {
+                      e.currentTarget.style.display = 'none'
+                    }}
+                  />
+                  <div>
+                    <div className="d-flex flex-wrap align-items-center gap-2 mb-1">
+                      <Badge bg="warning" text="dark" className="fw-semibold">
+                        <i className="bi bi-patch-check-fill me-1"></i>Katalog Resmi
+                      </Badge>
+                      {pembeliAktif && (
+                        <Badge bg="light" text="dark" className="fw-semibold">
+                          <i className="bi bi-person-check-fill text-success me-1"></i>
+                          Halo, {pembeliAktif.nama}
+                        </Badge>
+                      )}
+                    </div>
+                    <h3 className="fw-bold mb-1" style={{ letterSpacing: '0.4px' }}>
+                      TOKO PAKAN &ldquo;WINATA JAYA&rdquo;
+                    </h3>
+                    <p className="small mb-0 opacity-90">
+                      <i className="bi bi-geo-alt-fill text-warning me-1"></i>
+                      Jl. Cijantra, Gunung Batu &nbsp;|&nbsp;
+                      <i className="bi bi-whatsapp text-warning me-1"></i>
+                      0822 9981 7904
+                    </p>
+                  </div>
+                </div>
+              </Col>
+              <Col md={4} className="text-md-end">
+                <div className="d-inline-block bg-white bg-opacity-10 rounded-3 px-3 py-2 border border-light border-opacity-25">
+                  <div className="small opacity-75">Total Produk Tersedia</div>
+                  <div className="fw-bold fs-5 text-warning">
+                    {produkList.length} Jenis Pakan
+                  </div>
+                </div>
+              </Col>
+            </Row>
+          </div>
+
+          {/* Banner Gambar Toko */}
+          <div className="bg-white">
+            <img
+              src="/banner-toko.jpg"
+              alt="Banner Toko Pakan Winata Jaya"
+              className="img-fluid w-100 d-block"
+            />
+          </div>
+        </div>
 
         {/* Pencarian & Filter */}
-        <Card className="border-0 shadow-sm p-3 p-md-4 mb-4">
+        <Card className="border-0 shadow-sm p-3 p-md-4 mb-4 rounded-4">
           <Row className="align-items-center g-3">
             <Col lg={5}>
-              <h4 className="fw-bold mb-1">Pesan Pakan Hewan Online</h4>
+              <h5 className="fw-bold mb-1">Katalog Produk Pakan Hewan</h5>
               <p className="text-muted small mb-0">
-                Cek ketersediaan stok pakan ayam, burung, dan kucing lalu pesan langsung via WhatsApp.
+                Pilih pakan ayam, burung, kucing, dan lainnya lalu kirim pesanan langsung via WhatsApp.
               </p>
             </Col>
             <Col md={6} lg={4}>
@@ -227,14 +339,14 @@ export default function Katalog() {
           </Row>
         </Card>
 
-        {/* Grid Produk */}
+        {/* Grid Semua Produk */}
         {loading ? (
           <div className="text-center py-5">
             <Spinner animation="border" variant="success" />
             <p className="text-muted small mt-2">Memuat katalog pakan...</p>
           </div>
         ) : filteredProduk.length === 0 ? (
-          <Card className="border-0 shadow-sm p-5 text-center text-muted">
+          <Card className="border-0 shadow-sm p-5 text-center text-muted rounded-4">
             Produk pakan tidak ditemukan.
           </Card>
         ) : (
@@ -245,19 +357,19 @@ export default function Katalog() {
 
               return (
                 <Col key={item.id} sm={6} md={4} lg={3}>
-                  <Card className="h-100 border-0 shadow-sm overflow-hidden">
+                  <Card className="h-100 border-0 shadow-sm overflow-hidden rounded-4">
                     {/* Foto Produk */}
                     {item.foto_url ? (
                       <Card.Img
                         variant="top"
                         src={item.foto_url}
                         alt={item.nama_pakan}
-                        style={{ height: '180px', objectFit: 'cover' }}
+                        style={{ height: '185px', objectFit: 'cover' }}
                       />
                     ) : (
                       <div
                         className="bg-light d-flex flex-column align-items-center justify-content-center text-muted border-bottom"
-                        style={{ height: '160px' }}
+                        style={{ height: '165px' }}
                       >
                         <i className="bi bi-image fs-1 opacity-50"></i>
                         <small className="opacity-75">Belum ada foto</small>
