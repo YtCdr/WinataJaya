@@ -1,19 +1,5 @@
 import { useState, useEffect } from 'react'
-import {
-  Container,
-  Row,
-  Col,
-  Card,
-  Button,
-  Badge,
-  Form,
-  InputGroup,
-  Spinner,
-  Offcanvas,
-  ListGroup,
-  Navbar,
-  Modal,
-} from 'react-bootstrap'
+import { Container, Row, Col, Card, Button, Badge, Form, InputGroup, Spinner, Offcanvas, ListGroup, Navbar, Modal, } from 'react-bootstrap'
 import { Link, useNavigate } from 'react-router-dom'
 import { supabase } from '../supabaseClient'
 

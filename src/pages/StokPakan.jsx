@@ -1,18 +1,5 @@
 import { useState, useEffect } from 'react'
-import {
-  Container,
-  Card,
-  Table,
-  Button,
-  Modal,
-  Form,
-  Badge,
-  Spinner,
-  Row,
-  Col,
-  InputGroup,
-  Alert,
-} from 'react-bootstrap'
+import { Container, Card,Table, Button, Modal, Form, Badge, Spinner, Row, Col, InputGroup, Alert, } from 'react-bootstrap'
 import { supabase } from '../supabaseClient'
 
 export default function StokPakan() {
