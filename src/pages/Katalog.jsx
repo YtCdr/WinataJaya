@@ -3,8 +3,10 @@ import { Container, Row, Col, Card, Button, Badge, Form, InputGroup, Spinner, Of
 import { Link, useNavigate } from 'react-router-dom'
 import { supabase } from '../supabaseClient'
 
-// GANTI DENGAN NOMOR WHATSAPP TUJUAN (Format: 628xxxxxxxxxx)
+// SESUAIKAN DATA WHATSAPP & GOPAY TOKO ANDA
 const NOMOR_WA_TOKO = '6285138759856'
+const NOMOR_GOPAY_TOKO = '085138759856'
+const NAMA_AKUN_GOPAY = 'Toko Pakan Winata Jaya'
 
 export default function Katalog() {
   const navigate = useNavigate()
@@ -19,12 +21,15 @@ export default function Katalog() {
   // State Modal Perbesar Foto Produk
   const [previewProduk, setPreviewProduk] = useState(null)
 
-  // State Keranjang & Form Pemesan
+  // State Keranjang, Pengambilan & Pembayaran
   const [keranjang, setKeranjang] = useState([])
   const [showCart, setShowCart] = useState(false)
   const [namaPemesan, setNamaPemesan] = useState('')
   const [metodeAmbil, setMetodeAmbil] = useState('Ambil di Toko')
   const [alamatCatatan, setAlamatCatatan] = useState('')
+  const [metodeBayar, setMetodeBayar] = useState('QRIS')
+  const [copiedGopay, setCopiedGopay] = useState(false)
+  const [qrisError, setQrisError] = useState(false)
 
   useEffect(() => {
     const savedPembeli = localStorage.getItem('winata_pembeli')
@@ -71,6 +76,13 @@ export default function Katalog() {
     }).format(angka)
   }
 
+  // Salin nomor GoPay ke clipboard
+  const handleCopyGopay = () => {
+    navigator.clipboard.writeText(NOMOR_GOPAY_TOKO)
+    setCopiedGopay(true)
+    setTimeout(() => setCopiedGopay(false), 2000)
+  }
+
   // Tambah produk ke keranjang
   const tambahKeKeranjang = (produk) => {
     setKeranjang((prev) => {
@@ -102,7 +114,7 @@ export default function Katalog() {
   const totalItem = keranjang.reduce((acc, item) => acc + item.qty, 0)
   const totalHarga = keranjang.reduce((acc, item) => acc + item.harga_jual * item.qty, 0)
 
-  // Kirim pesanan ke WhatsApp
+  // Kirim pesanan & info pembayaran ke WhatsApp
   const handlePesanWhatsApp = (e) => {
     e.preventDefault()
     if (keranjang.length === 0) return
@@ -129,15 +141,21 @@ export default function Katalog() {
       .join('\n')
 
     const infoWaPembeli = pembeliAktif?.noWa ? `\n- No. WA Pembeli: ${pembeliAktif.noWa}` : ''
+    const detailBayar =
+      metodeBayar === 'Transfer GoPay'
+        ? `Transfer GoPay (${NOMOR_GOPAY_TOKO})`
+        : 'QRIS Toko Pakan Winata Jaya'
 
     const pesan =
       `Halo *Toko Pakan Winata Jaya*, saya ingin memesan pakan:\n\n` +
       `*Daftar Pesanan:*\n${daftarItemTeks}\n\n` +
-      `*Estimasi Total:* ${formatRupiah(totalHarga)}\n\n` +
+      `*Total Pembayaran:* ${formatRupiah(totalHarga)}\n` +
+      `*Metode Pembayaran:* ${detailBayar}\n\n` +
       `*Data Pemesan:*\n` +
       `- Nama: ${namaPemesan.trim()}${infoWaPembeli}\n` +
       `- Pengambilan: ${metodeAmbil}\n` +
-      `- Alamat / Catatan: ${alamatCatatan.trim() || '-'}`
+      `- Alamat / Catatan: ${alamatCatatan.trim() || '-'}\n\n` +
+      `_(Berikut saya lampirkan bukti pembayaran ${metodeBayar})_`
 
     const waUrl = `https://wa.me/${NOMOR_WA_TOKO}?text=${encodeURIComponent(pesan)}`
     window.open(waUrl, '_blank')
@@ -215,7 +233,7 @@ export default function Katalog() {
       </Navbar>
 
       <Container className="mt-3">
-        {/* Banner Toko Pakan Winata Jaya (Tampil Penuh) */}
+        {/* Banner Toko Pakan Winata Jaya */}
         <Card className="border-0 shadow-sm overflow-hidden mb-3 rounded-4">
           <img
             src="/banner-toko.jpg"
@@ -285,7 +303,7 @@ export default function Katalog() {
               return (
                 <Col key={item.id} sm={6} md={4} lg={3}>
                   <Card className="h-100 border-0 shadow-sm overflow-hidden rounded-4">
-                    {/* Foto Produk Full Tanpa Terpotong (objectFit: contain) */}
+                    {/* Foto Produk Full Tanpa Terpotong */}
                     {item.foto_url ? (
                       <div
                         className="bg-white border-bottom d-flex align-items-center justify-content-center p-2 position-relative"
@@ -344,7 +362,6 @@ export default function Katalog() {
 
                       <h6 className="fw-bold mb-1">{item.nama_pakan}</h6>
 
-                      {/* Deskripsi Produk */}
                       {item.deskripsi && (
                         <p
                           className="text-muted small mb-2"
@@ -406,12 +423,7 @@ export default function Katalog() {
       </Container>
 
       {/* Modal Preview Gambar Produk Ukuran Penuh */}
-      <Modal
-        show={!!previewProduk}
-        onHide={() => setPreviewProduk(null)}
-        centered
-        size="md"
-      >
+      <Modal show={!!previewProduk} onHide={() => setPreviewProduk(null)} centered size="md">
         <Modal.Header closeButton>
           <Modal.Title className="fw-bold fs-6">{previewProduk?.nama_pakan}</Modal.Title>
         </Modal.Header>
@@ -430,7 +442,7 @@ export default function Katalog() {
         </Modal.Body>
       </Modal>
 
-      {/* Panel Keranjang & Checkout WhatsApp */}
+      {/* Panel Keranjang, Pembayaran (QRIS / GoPay) & Checkout WhatsApp */}
       <Offcanvas show={showCart} onHide={() => setShowCart(false)} placement="end">
         <Offcanvas.Header closeButton>
           <Offcanvas.Title className="fw-bold">
@@ -480,11 +492,11 @@ export default function Katalog() {
               </ListGroup>
 
               <div className="d-flex justify-content-between fw-bold fs-6 border-top border-bottom py-2 mb-3">
-                <span>Estimasi Total</span>
+                <span>Total Bayar</span>
                 <span className="text-success">{formatRupiah(totalHarga)}</span>
               </div>
 
-              <Form onSubmit={handlePesanWhatsApp} className="mt-auto">
+              <Form onSubmit={handlePesanWhatsApp}>
                 <Form.Group className="mb-2">
                   <Form.Label className="small fw-semibold">
                     Nama Pemesan <span className="text-danger">*</span>
@@ -536,8 +548,95 @@ export default function Katalog() {
                   />
                 </Form.Group>
 
+                {/* Pilihan Metode Pembayaran: QRIS atau Transfer GoPay */}
+                <Form.Group className="mb-3">
+                  <Form.Label className="small fw-semibold">
+                    Metode Pembayaran <span className="text-danger">*</span>
+                  </Form.Label>
+                  <div className="d-flex gap-2 mb-2">
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant={metodeBayar === 'QRIS' ? 'success' : 'outline-secondary'}
+                      className="w-50 fw-semibold"
+                      onClick={() => setMetodeBayar('QRIS')}
+                    >
+                      <i className="bi bi-qr-code-scan me-1"></i> QRIS
+                    </Button>
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant={metodeBayar === 'Transfer GoPay' ? 'primary' : 'outline-secondary'}
+                      className="w-50 fw-semibold"
+                      onClick={() => setMetodeBayar('Transfer GoPay')}
+                    >
+                      <i className="bi bi-wallet2 me-1"></i> Transfer GoPay
+                    </Button>
+                  </div>
+
+                  {/* Detail Pembayaran Sesuai Pilihan */}
+                  {metodeBayar === 'QRIS' ? (
+                    <div className="p-3 bg-light rounded-3 border text-center">
+                      <div className="small fw-bold text-success mb-1">
+                        Scan QRIS {NAMA_AKUN_GOPAY}
+                      </div>
+                      <div className="small text-muted mb-2">
+                        Nominal: <strong className="text-dark">{formatRupiah(totalHarga)}</strong>
+                      </div>
+
+                      {!qrisError ? (
+                        <img
+                          src="/qris-toko.jpg"
+                          alt="QRIS Toko Pakan Winata Jaya"
+                          className="img-fluid rounded border bg-white p-1 mx-auto d-block"
+                          style={{ maxWidth: '210px', objectFit: 'contain' }}
+                          onError={() => setQrisError(true)}
+                        />
+                      ) : (
+                        <div className="p-3 bg-white rounded border text-muted small">
+                          <i className="bi bi-qr-code fs-1 d-block mb-1 text-success"></i>
+                          Simpan gambar kode QRIS Anda di folder{' '}
+                          <code>public/qris-toko.jpg</code> agar tampil di sini.
+                        </div>
+                      )}
+
+                      <div className="text-muted mt-2" style={{ fontSize: '0.75rem' }}>
+                        Silakan simpan/screenshot bukti bayar QRIS lalu kirimkan di chat WhatsApp.
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="p-3 bg-light rounded-3 border">
+                      <div className="d-flex justify-content-between align-items-center mb-1">
+                        <span className="badge bg-primary">GoPay Transfer</span>
+                        <span className="small text-muted">
+                          Total: <strong className="text-dark">{formatRupiah(totalHarga)}</strong>
+                        </span>
+                      </div>
+                      <div className="small text-muted mt-2">Nomor GoPay Tujuan:</div>
+                      <div className="d-flex align-items-center justify-content-between bg-white p-2 rounded border mt-1">
+                        <div>
+                          <div className="fw-bold fs-6 text-dark">{NOMOR_GOPAY_TOKO}</div>
+                          <div className="small text-muted">a.n. {NAMA_AKUN_GOPAY}</div>
+                        </div>
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant={copiedGopay ? 'success' : 'outline-primary'}
+                          onClick={handleCopyGopay}
+                        >
+                          <i className={`bi ${copiedGopay ? 'bi-check2' : 'bi-clipboard'} me-1`}></i>
+                          {copiedGopay ? 'Tersalin' : 'Salin'}
+                        </Button>
+                      </div>
+                      <div className="text-muted mt-2" style={{ fontSize: '0.75rem' }}>
+                        Transfer sesuai nominal total, lalu kirim bukti transfer via WhatsApp.
+                      </div>
+                    </div>
+                  )}
+                </Form.Group>
+
                 <Button variant="success" type="submit" className="w-100 fw-semibold">
-                  <i className="bi bi-whatsapp me-2"></i>Kirim Pesanan via WhatsApp
+                  <i className="bi bi-whatsapp me-2"></i>Konfirmasi & Kirim via WhatsApp
                 </Button>
               </Form>
             </>

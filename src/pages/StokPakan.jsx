@@ -354,7 +354,7 @@ export default function StokPakan() {
                         <Button
                           variant="warning"
                           size="sm"
-                          className="me-2 text-dark"
+                          className="me-x2 text-dark"
                           onClick={() => handleOpenEdit(item)}
                         >
                           <i className="bi bi-pencil-square"></i> Edit
