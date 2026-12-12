@@ -114,6 +114,8 @@ export default function Katalog() {
   const totalItem = keranjang.reduce((acc, item) => acc + item.qty, 0)
   const totalHarga = keranjang.reduce((acc, item) => acc + item.harga_jual * item.qty, 0)
 
+  const isDelivery = metodeAmbil === 'Antar ke Alamat'
+
   // Kirim pesanan & info pembayaran ke WhatsApp
   const handlePesanWhatsApp = (e) => {
     e.preventDefault()
@@ -124,7 +126,7 @@ export default function Katalog() {
       return
     }
 
-    if (metodeAmbil === 'Antar ke Alamat' && !alamatCatatan.trim()) {
+    if (isDelivery && !alamatCatatan.trim()) {
       alert(
         'Mohon isi alamat lengkap pengiriman terlebih dahulu karena Anda memilih Antar ke Alamat (Delivery).'
       )
@@ -141,10 +143,22 @@ export default function Katalog() {
       .join('\n')
 
     const infoWaPembeli = pembeliAktif?.noWa ? `\n- No. WA Pembeli: ${pembeliAktif.noWa}` : ''
-    const detailBayar =
-      metodeBayar === 'Transfer GoPay'
-        ? `Transfer GoPay (${NOMOR_GOPAY_TOKO})`
-        : 'QRIS Toko Pakan Winata Jaya'
+
+    let detailBayar = 'QRIS Toko Pakan Winata Jaya'
+    let catatanBayar = '\n\n_(Berikut saya lampirkan bukti pembayaran QRIS)_'
+
+    if (metodeBayar === 'Transfer GoPay') {
+      detailBayar = `Transfer GoPay (${NOMOR_GOPAY_TOKO})`
+      catatanBayar = '\n\n_(Berikut saya lampirkan bukti transfer GoPay)_'
+    } else if (metodeBayar === 'Tunai') {
+      if (isDelivery) {
+        detailBayar = 'COD (Bayar Tunai di Tempat saat Diantar)'
+        catatanBayar = '\n\n_(Pembayaran tunai COD saat pesanan diantar ke alamat)_'
+      } else {
+        detailBayar = 'Cash (Bayar Tunai di Toko)'
+        catatanBayar = '\n\n_(Pembayaran tunai langsung di toko saat pengambilan barang)_'
+      }
+    }
 
     const pesan =
       `Halo *Toko Pakan Winata Jaya*, saya ingin memesan pakan:\n\n` +
@@ -154,8 +168,8 @@ export default function Katalog() {
       `*Data Pemesan:*\n` +
       `- Nama: ${namaPemesan.trim()}${infoWaPembeli}\n` +
       `- Pengambilan: ${metodeAmbil}\n` +
-      `- Alamat / Catatan: ${alamatCatatan.trim() || '-'}\n\n` +
-      `_(Berikut saya lampirkan bukti pembayaran ${metodeBayar})_`
+      `- Alamat / Catatan: ${alamatCatatan.trim() || '-'}` +
+      catatanBayar
 
     const waUrl = `https://wa.me/${NOMOR_WA_TOKO}?text=${encodeURIComponent(pesan)}`
     window.open(waUrl, '_blank')
@@ -442,7 +456,7 @@ export default function Katalog() {
         </Modal.Body>
       </Modal>
 
-      {/* Panel Keranjang, Pembayaran (QRIS / GoPay) & Checkout WhatsApp */}
+      {/* Panel Keranjang, Pembayaran (QRIS / GoPay / Cash-COD) & Checkout WhatsApp */}
       <Offcanvas show={showCart} onHide={() => setShowCart(false)} placement="end">
         <Offcanvas.Header closeButton>
           <Offcanvas.Title className="fw-bold">
@@ -525,7 +539,7 @@ export default function Katalog() {
 
                 <Form.Group className="mb-3">
                   <Form.Label className="small fw-semibold">
-                    {metodeAmbil === 'Antar ke Alamat' ? (
+                    {isDelivery ? (
                       <>
                         Alamat Lengkap Pengiriman <span className="text-danger">*</span>
                       </>
@@ -538,44 +552,60 @@ export default function Katalog() {
                     rows={2}
                     size="sm"
                     placeholder={
-                      metodeAmbil === 'Antar ke Alamat'
+                      isDelivery
                         ? 'Wajib isi alamat lengkap pengiriman...'
                         : 'Catatan tambahan jika ada (opsional)...'
                     }
                     value={alamatCatatan}
                     onChange={(e) => setAlamatCatatan(e.target.value)}
-                    required={metodeAmbil === 'Antar ke Alamat'}
+                    required={isDelivery}
                   />
                 </Form.Group>
 
-                {/* Pilihan Metode Pembayaran: QRIS atau Transfer GoPay */}
+                {/* Pilihan Metode Pembayaran: QRIS, Transfer GoPay, atau Cash / COD */}
                 <Form.Group className="mb-3">
                   <Form.Label className="small fw-semibold">
                     Metode Pembayaran <span className="text-danger">*</span>
                   </Form.Label>
-                  <div className="d-flex gap-2 mb-2">
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant={metodeBayar === 'QRIS' ? 'success' : 'outline-secondary'}
-                      className="w-50 fw-semibold"
-                      onClick={() => setMetodeBayar('QRIS')}
-                    >
-                      <i className="bi bi-qr-code-scan me-1"></i> QRIS
-                    </Button>
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant={metodeBayar === 'Transfer GoPay' ? 'primary' : 'outline-secondary'}
-                      className="w-50 fw-semibold"
-                      onClick={() => setMetodeBayar('Transfer GoPay')}
-                    >
-                      <i className="bi bi-wallet2 me-1"></i> Transfer GoPay
-                    </Button>
-                  </div>
+                  <Row className="g-1 mb-2">
+                    <Col xs={4}>
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant={metodeBayar === 'QRIS' ? 'success' : 'outline-secondary'}
+                        className="w-100 fw-semibold px-1"
+                        onClick={() => setMetodeBayar('QRIS')}
+                      >
+                        <i className="bi bi-qr-code-scan me-1"></i>QRIS
+                      </Button>
+                    </Col>
+                    <Col xs={4}>
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant={metodeBayar === 'Transfer GoPay' ? 'primary' : 'outline-secondary'}
+                        className="w-100 fw-semibold px-1"
+                        onClick={() => setMetodeBayar('Transfer GoPay')}
+                      >
+                        <i className="bi bi-wallet2 me-1"></i>GoPay
+                      </Button>
+                    </Col>
+                    <Col xs={4}>
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant={metodeBayar === 'Tunai' ? 'warning' : 'outline-secondary'}
+                        className="w-100 fw-semibold px-1"
+                        onClick={() => setMetodeBayar('Tunai')}
+                      >
+                        <i className="bi bi-cash-stack me-1"></i>
+                        {isDelivery ? 'COD' : 'Cash'}
+                      </Button>
+                    </Col>
+                  </Row>
 
                   {/* Detail Pembayaran Sesuai Pilihan */}
-                  {metodeBayar === 'QRIS' ? (
+                  {metodeBayar === 'QRIS' && (
                     <div className="p-3 bg-light rounded-3 border text-center">
                       <div className="small fw-bold text-success mb-1">
                         Scan QRIS {NAMA_AKUN_GOPAY}
@@ -604,7 +634,9 @@ export default function Katalog() {
                         Silakan simpan/screenshot bukti bayar QRIS lalu kirimkan di chat WhatsApp.
                       </div>
                     </div>
-                  ) : (
+                  )}
+
+                  {metodeBayar === 'Transfer GoPay' && (
                     <div className="p-3 bg-light rounded-3 border">
                       <div className="d-flex justify-content-between align-items-center mb-1">
                         <span className="badge bg-primary">GoPay Transfer</span>
@@ -630,6 +662,28 @@ export default function Katalog() {
                       </div>
                       <div className="text-muted mt-2" style={{ fontSize: '0.75rem' }}>
                         Transfer sesuai nominal total, lalu kirim bukti transfer via WhatsApp.
+                      </div>
+                    </div>
+                  )}
+
+                  {metodeBayar === 'Tunai' && (
+                    <div className="p-3 bg-light rounded-3 border">
+                      <div className="d-flex justify-content-between align-items-center mb-2">
+                        <Badge bg="warning" text="dark">
+                          <i className="bi bi-cash-coin me-1"></i>
+                          {isDelivery ? 'COD (Bayar di Tempat)' : 'Cash (Bayar di Toko)'}
+                        </Badge>
+                        <span className="small text-muted">
+                          Total: <strong className="text-dark">{formatRupiah(totalHarga)}</strong>
+                        </span>
+                      </div>
+                      <div className="small text-dark">
+                        {isDelivery
+                          ? 'Pembayaran dilakukan secara tunai langsung kepada kurir saat pesanan pakan diantar tiba di alamat Anda.'
+                          : 'Pembayaran dilakukan secara tunai langsung di kasir Toko Pakan Winata Jaya saat Anda mengambil pesanan.'}
+                      </div>
+                      <div className="text-muted mt-2" style={{ fontSize: '0.75rem' }}>
+                        Mohon siapkan uang tunai sesuai nominal pesanan.
                       </div>
                     </div>
                   )}
